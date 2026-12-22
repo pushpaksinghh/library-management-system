@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: library-management-system
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/LibraryManagment?createDatabaseIfNotExist=true
+    username: root
+    password: "password"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  thymeleaf:
+    cache: false
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+server:
+  port: 8080
