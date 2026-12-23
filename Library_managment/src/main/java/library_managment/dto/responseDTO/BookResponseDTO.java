@@ -12,6 +12,7 @@ public class BookResponseDTO {
     private String title;
     private String author;
     private String isbn;
+    private Long categoryId;
     private String categoryName;
     private Integer totalCopies;
     private Integer availableCopies;

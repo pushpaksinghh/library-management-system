@@ -10,8 +10,10 @@ import library_managment.exception.notFoundException.CategoryNotFoundException;
 import library_managment.mapper.CategoryMapper;
 import library_managment.repositry.CategoryRepository;
 import lombok.RequiredArgsConstructor;
-import java.util.List;
+import org.springframework.stereotype.Service;
 
+import java.util.List;
+@Service
 @RequiredArgsConstructor
 public class CategoryService {
     private final CategoryRepository repository;

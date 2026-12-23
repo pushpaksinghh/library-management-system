@@ -26,12 +26,12 @@ public class BookService {
     private final CategoryRepository categoryRepository;
 
     private BookResponseDTO responseDTO(Book book) {
-        BookResponseDTO bookResponseDTO = bookMapper.toResponseDTO(book);
+        BookResponseDTO dto = bookMapper.toResponseDTO(book);
         if (book.getCategory() != null) {
-            bookResponseDTO.setCategoryName(book.getCategory().getName());
-
+            dto.setCategoryName(book.getCategory().getName());
+            dto.setCategoryId(book.getCategory().getId()); // 👈 Ye line add karo
         }
-        return bookResponseDTO;
+        return dto;
     }
     @Transactional
     public List<BookResponseDTO>  getAll(){

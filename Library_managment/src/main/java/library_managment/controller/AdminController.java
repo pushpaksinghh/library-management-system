@@ -98,6 +98,7 @@ public class AdminController {
         dto.setTitle(book.getTitle());
         dto.setAuthor(book.getAuthor());
         dto.setIsbn(book.getIsbn());
+        dto.setCategoryId(book.getCategoryId());
         dto.setTotalCopies(book.getTotalCopies());
         dto.setCoverImageUrl(book.getCoverImageUrl());
         model.addAttribute("book", dto);
