@@ -5,15 +5,13 @@ import library_managment.dto.requestDTO.BookRequestDTO;
 import library_managment.dto.requestDTO.CategoryRequestDTO;
 import library_managment.dto.responseDTO.BookResponseDTO;
 import library_managment.dto.responseDTO.CategoryResponseDTO;
-import library_managment.service.BookService;
-import library_managment.service.CategoryService;
-import library_managment.service.IssueService;
-import library_managment.service.UserService;
+import library_managment.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -21,6 +19,7 @@ import java.util.List;
 @RequestMapping("/admin")
 @RequiredArgsConstructor
 public class AdminController {
+    private final FileStorageService fileStorageService;
     private final CategoryService categoryService;
     private final BookService bookService;
     private final UserService userService;
@@ -139,5 +138,28 @@ public class AdminController {
         model.addAttribute("issues", issueService.getAll());
         return "admin/issues";
     }
+
+    @PostMapping("/books/save")
+    public String saveBook(@Valid @ModelAttribute("book") BookRequestDTO dto,
+                           BindingResult result,
+                           @RequestParam(required = false) Long bookId,
+                           @RequestParam("coverFile") MultipartFile coverFile,
+                           Model model) {
+        if (result.hasErrors()) {
+            model.addAttribute("categories", categoryService.getAll());
+            return "admin/book-form";
+            if (coverFile != null && !coverFile.isEmpty()) {
+                String url = fileStorageService.save(coverFile);
+                dto.setCoverImageUrl(url);
+            }
+
+            if (bookId == null) {
+                bookService.create(dto);
+            } else {
+                bookService.update(bookId, dto);
+            }
+            return "redirect:/admin/books";
+        }
+        }
 
 }
