@@ -37,6 +37,10 @@ public class AuthController {
         if (result.hasErrors()) {
             return "register";
         }
+        if (dto.getPassword() == null || dto.getPassword().isBlank()) {
+            result.rejectValue("password", "error", "Password is required");
+            return "register";
+        }
         userService.create(dto);
         return "redirect:/login?registered";
     }
@@ -50,6 +54,7 @@ public class AuthController {
         }
         return "redirect:/user/dashboard";
     }
+
 }
 
 

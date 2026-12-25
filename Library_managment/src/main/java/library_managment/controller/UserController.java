@@ -1,6 +1,8 @@
 package library_managment.controller;
 
+import jakarta.validation.Valid;
 import library_managment.dto.requestDTO.IssueRecordRequestDTO;
+import library_managment.dto.requestDTO.UserRequestDTO;
 import library_managment.dto.responseDTO.BookResponseDTO;
 import library_managment.dto.responseDTO.UserResponseDTO;
 import library_managment.service.BookService;
@@ -10,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -61,5 +64,31 @@ public class UserController {
     public String returnBook(@PathVariable Long id) {
         issueService.returnBook(id);
         return "redirect:/user/issues";
+    }
+    // GET: Profile page dikhane ke liye
+    @GetMapping("/profile")
+    public String profilePage(Authentication authentication, Model model) {
+        UserResponseDTO user = userService.getByEmail(authentication.getName());
+        UserRequestDTO dto = new UserRequestDTO();
+        dto.setName(user.getName());
+        dto.setEmail(user.getEmail());
+
+        model.addAttribute("user", dto);
+        model.addAttribute("userId", user.getId());
+        return "user/profile";
+    }
+
+
+    @PostMapping("/profile")
+    public String updateProfile(@Valid @ModelAttribute("user") UserRequestDTO dto,
+                                BindingResult result,
+                                Authentication authentication) {
+        if (result.hasErrors()) {
+            return "user/profile";
+        }
+        UserResponseDTO current = userService.getByEmail(authentication.getName());
+        userService.update(current.getId(), dto);
+
+        return "redirect:/login?profileUpdated";
     }
 }

@@ -38,9 +38,12 @@ private  final CustomUserDetailsService userDetailsService;
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/uploads/**").permitAll()
+                        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/uploads/**",
+                                "/api/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**","/v3/api-docs/**", "/actuator/**").permitAll()
+
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/user/**").hasRole("USER")
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

@@ -105,22 +105,7 @@ public class AdminController {
         model.addAttribute("categories", categoryService.getAll());
         return "admin/book-form";
     }
-    @PostMapping("/books/save")
-    public String saveBook(@Valid @ModelAttribute("book") BookRequestDTO dto,
-                           BindingResult result,
-                           @RequestParam(required = false) Long bookId,
-                           Model model) {
-        if (result.hasErrors()) {
-            model.addAttribute("categories", categoryService.getAll());
-            return "admin/book-form";
-        }
-        if (bookId == null) {
-            bookService.create(dto);
-        } else {
-            bookService.update(bookId, dto);
-        }
-        return "redirect:/admin/books";
-    }
+
     @GetMapping("/books/{id}/delete")
     public String deleteBook(@PathVariable Long id) {
         bookService.delete(id);
@@ -143,23 +128,24 @@ public class AdminController {
     public String saveBook(@Valid @ModelAttribute("book") BookRequestDTO dto,
                            BindingResult result,
                            @RequestParam(required = false) Long bookId,
-                           @RequestParam("coverFile") MultipartFile coverFile,
+                           @RequestParam(value = "coverFile", required = false) MultipartFile coverFile,
                            Model model) {
         if (result.hasErrors()) {
             model.addAttribute("categories", categoryService.getAll());
             return "admin/book-form";
-            if (coverFile != null && !coverFile.isEmpty()) {
-                String url = fileStorageService.save(coverFile);
-                dto.setCoverImageUrl(url);
-            }
-
-            if (bookId == null) {
-                bookService.create(dto);
-            } else {
-                bookService.update(bookId, dto);
-            }
-            return "redirect:/admin/books";
-        }
         }
 
+        if (coverFile != null && !coverFile.isEmpty()) {
+            String url = fileStorageService.save(coverFile);
+            dto.setCoverImageUrl(url);
+        }
+
+        if (bookId == null) {
+            bookService.create(dto);
+        } else {
+            bookService.update(bookId, dto);
+        }
+
+        return "redirect:/admin/books";
+    }
 }

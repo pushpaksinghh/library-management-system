@@ -54,7 +54,9 @@ public UserResponseDTO getById(Long id){
     @Transactional
     public UserResponseDTO update(Long id, UserRequestDTO dto) {
         User user = repository.findById(id)
+
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
+
 
         if (!user.getEmail().equals(dto.getEmail())
                 && repository.findByEmail(dto.getEmail()).isPresent()) {
