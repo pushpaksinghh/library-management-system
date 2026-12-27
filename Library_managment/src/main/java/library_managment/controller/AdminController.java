@@ -7,6 +7,7 @@ import library_managment.dto.responseDTO.BookResponseDTO;
 import library_managment.dto.responseDTO.CategoryResponseDTO;
 import library_managment.service.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,11 +15,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
 public class AdminController {
+    private final GoogleBooksService googleBooksService;
     private final FileStorageService fileStorageService;
     private final CategoryService categoryService;
     private final BookService bookService;
@@ -147,5 +150,10 @@ public class AdminController {
         }
 
         return "redirect:/admin/books";
+    }
+    @GetMapping("/books/fetch-isbn")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> fetchByIsbn(@RequestParam String isbn) {
+        return ResponseEntity.ok(googleBooksService.fetchByIsbn(isbn));
     }
 }

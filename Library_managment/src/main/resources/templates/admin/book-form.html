@@ -19,20 +19,25 @@
 
         <div class="mb-3">
             <label class="form-label">Title</label>
-            <input type="text" class="form-control" th:field="*{title}">
+            <input type="text" class="form-control" th:field="*{title}" id="title">
             <div class="text-danger small mt-1" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
         </div>
 
         <div class="mb-3">
             <label class="form-label">Author</label>
-            <input type="text" class="form-control" th:field="*{author}">
+            <input type="text" class="form-control" th:field="*{author}" id="author">
             <div class="text-danger small mt-1" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
         </div>
 
+        <!-- ISBN + Google Books Fetch -->
         <div class="mb-3">
             <label class="form-label">ISBN (10 or 13 digits)</label>
-            <input type="text" class="form-control" th:field="*{isbn}">
+            <div class="input-group">
+                <input type="text" class="form-control" th:field="*{isbn}" id="isbnInput">
+                <button type="button" class="btn btn-outline-secondary" id="fetchBtn">Fetch from Google Books</button>
+            </div>
             <div class="text-danger small mt-1" th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}"></div>
+            <div id="fetchStatus" class="small mt-1 text-muted"></div>
         </div>
 
         <div class="mb-3">
@@ -56,7 +61,7 @@
         <div class="mb-3">
             <label class="form-label">Book Cover Image (optional)</label>
             <input type="file" name="coverFile" class="form-control" accept="image/*">
-            <input type="hidden" th:field="*{coverImageUrl}">
+            <input type="hidden" th:field="*{coverImageUrl}" id="coverImageUrl">
             <div th:if="${book.coverImageUrl != null and !book.coverImageUrl.isEmpty()}" class="mt-2">
                 <small class="text-muted">Current cover:</small><br>
                 <img th:src="${book.coverImageUrl}" alt="Cover" style="height: 100px;" class="mt-1 rounded">
@@ -69,6 +74,41 @@
         </div>
     </form>
 </div>
+
+<script>
+    document.getElementById('fetchBtn').addEventListener('click', function () {
+        const isbn = document.getElementById('isbnInput').value.trim();
+        const status = document.getElementById('fetchStatus');
+
+        if (!isbn) {
+            status.textContent = 'Please enter ISBN first.';
+            status.className = 'small mt-1 text-danger';
+            return;
+        }
+
+        status.textContent = 'Fetching...';
+        status.className = 'small mt-1 text-muted';
+
+        fetch('/admin/books/fetch-isbn?isbn=' + encodeURIComponent(isbn))
+            .then(res => {
+                if (!res.ok) throw new Error('Not found');
+                return res.json();
+            })
+            .then(data => {
+                document.getElementById('title').value = data.title || '';
+                document.getElementById('author').value = data.author || '';
+                if (data.coverImageUrl) {
+                    document.getElementById('coverImageUrl').value = data.coverImageUrl;
+                }
+                status.textContent = 'Fetched successfully!';
+                status.className = 'small mt-1 text-success';
+            })
+            .catch(() => {
+                status.textContent = 'Could not fetch book details.';
+                status.className = 'small mt-1 text-danger';
+            });
+    });
+</script>
 
 </body>
 </html>
